@@ -49,6 +49,7 @@ return [
     'url' => 'Format :attribute tidak valid.',
 
     'attributes' => [
+        'text_format' => 'format teks',
         'name' => 'nama',
         'username' => 'username',
         'email' => 'email',

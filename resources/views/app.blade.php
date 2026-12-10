@@ -4,7 +4,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-        <meta name="theme-color" content="#161827" media="(prefers-color-scheme: dark)">
+        <meta name="theme-color" content="#0c1230" media="(prefers-color-scheme: dark)">
 
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
@@ -24,11 +24,11 @@
         {{-- Inline style to set the HTML background color based on our theme in app.css --}}
         <style>
             html {
-                background-color: #f6f7fb;
+                background-color: #f5f8fb;
             }
 
             html.dark {
-                background-color: #11131c;
+                background-color: #0a0f1e;
             }
         </style>
 

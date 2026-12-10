@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MathText from '@/components/msrk/MathText.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ConfirmButton from '@/components/msrk/ConfirmButton.vue';
@@ -412,7 +413,11 @@ const err = (k: string) => (form.errors as Record<string, string>)[k];
                                 "
                             />
                             <span
-                                >#{{ q.id }} · {{ q.body || '(soal gambar)' }}
+                                >#{{ q.id }} ·
+                                <MathText
+                                    tag="span"
+                                    :text="q.body || '(soal gambar)'"
+                                />
                                 <span class="text-xs text-muted-foreground"
                                     >· {{ q.difficulty
                                     }}<span v-if="q.group">

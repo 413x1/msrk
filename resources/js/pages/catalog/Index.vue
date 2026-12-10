@@ -41,12 +41,14 @@ const pick = (id: number | null) =>
 
 <template>
     <Head title="Katalog" />
-    <section class="border-b bg-muted/40">
-        <div class="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+    <section class="mx-auto max-w-6xl px-4 pt-6">
+        <div
+            class="rounded-2xl bg-[#181e2e] px-6 py-10 text-white shadow-sm sm:px-10 sm:py-14 dark:bg-[#111831] dark:ring-1 dark:ring-white/10"
+        >
             <h1 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-4xl">
                 Belajar terarah untuk SNBT, CPNS, dan BUMN
             </h1>
-            <p class="mt-3 max-w-2xl text-muted-foreground">
+            <p class="mt-3 max-w-2xl text-[#c2cbda]">
                 Materi video, diskusi dengan guru, dan simulasi soal bergaya CAT
                 BKN dengan penilaian otomatis.
             </p>
@@ -54,7 +56,10 @@ const pick = (id: number | null) =>
                 <Button as-child
                     ><Link href="/register">Daftar gratis</Link></Button
                 >
-                <Button as-child variant="outline"
+                <Button
+                    as-child
+                    variant="outline"
+                    class="border-white/20 bg-white/5 text-white hover:bg-white/15 hover:text-white"
                     ><a href="#paket">Lihat paket</a></Button
                 >
             </div>

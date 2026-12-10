@@ -62,80 +62,102 @@
 }
 
 /*
- * Tema MSRK (mengikuti referensi dashboard: latar abu muda, kartu putih, aksen ungu).
- *   ungu       #7C3AED  (primary, mode terang)  /  #8B5CF6 (mode gelap)
- *   latar      #F6F7FB  (terang)                /  #11131C (gelap)
- *   sidebar    #FFFFFF  (terang)                /  #161827 navy (gelap)
+ * Tema MSRK (referensi portal pemerintahan digital):
+ *   sidebar    navy bergradasi #121A44 → #070915, menu aktif teks emas #FBBF24
+ *   primary    biru #1D4ED8 (tombol, tab aktif, tautan)
+ *   latar      #F5F8FB dengan kartu putih, teks gelap #111827
  */
 :root {
-    --background: #f6f7fb;
-    --foreground: #1a1d29;
+    --background: #f5f8fb;
+    --foreground: #111827;
     --card: #ffffff;
-    --card-foreground: #1a1d29;
+    --card-foreground: #111827;
     --popover: #ffffff;
-    --popover-foreground: #1a1d29;
-    --primary: #7c3aed;
+    --popover-foreground: #111827;
+    --primary: #1d4ed8;
     --primary-foreground: #ffffff;
-    --secondary: #f3effe;
-    --secondary-foreground: #5b21b6;
-    --muted: #f1f2f6;
-    --muted-foreground: #6b7080;
-    --accent: #f1f2f6;
-    --accent-foreground: #1a1d29;
+    --secondary: #eaf0ff;
+    --secondary-foreground: #1e3a8a;
+    --muted: #f1f4f8;
+    --muted-foreground: #5b6170;
+    --accent: #eef2fb;
+    --accent-foreground: #111827;
     --destructive: #dc2626;
     --destructive-foreground: #dc2626;
-    --border: #e7e8ee;
-    --input: #dfe1e8;
-    --ring: #8b5cf6;
-    --chart-1: #8b5cf6;
-    --chart-2: #38bdf8;
-    --chart-3: #eab308;
-    --chart-4: #22c55e;
-    --chart-5: #a1a1aa;
+    --border: #e2e5eb;
+    --input: #d9dee6;
+    --ring: #2563eb;
+    --chart-1: #1d4ed8;
+    --chart-2: #fbbf24;
+    --chart-3: #10b981;
+    --chart-4: #ef4444;
+    --chart-5: #8b5cf6;
     --radius: 0.625rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #3f4352;
-    --sidebar-primary: #7c3aed;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #f1f2f6;
-    --sidebar-accent-foreground: #1a1d29;
-    --sidebar-border: #e7e8ee;
-    --sidebar-ring: #8b5cf6;
+    --sidebar: #0c1230;
+    --sidebar-gradient-from: #121a44;
+    --sidebar-gradient-to: #070915;
+    --sidebar-foreground: #e6e8f0;
+    --sidebar-primary: #fbbf24;
+    --sidebar-primary-foreground: #0c1230;
+    --sidebar-accent: #1a2252;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-highlight: #fbbf24;
+    --sidebar-border: #1b2250;
+    --sidebar-ring: #fbbf24;
 }
 
 .dark {
-    --background: #11131c;
-    --foreground: #e8e9f0;
-    --card: #191b29;
-    --card-foreground: #e8e9f0;
-    --popover: #191b29;
-    --popover-foreground: #e8e9f0;
-    --primary: #8b5cf6;
+    --background: #0a0f1e;
+    --foreground: #e5e7eb;
+    --card: #111831;
+    --card-foreground: #e5e7eb;
+    --popover: #111831;
+    --popover-foreground: #e5e7eb;
+    --primary: #2563eb;
     --primary-foreground: #ffffff;
-    --secondary: #2a2540;
-    --secondary-foreground: #ddd6fe;
-    --muted: #23263a;
-    --muted-foreground: #9a9eb2;
-    --accent: #262938;
+    --secondary: #1a2547;
+    --secondary-foreground: #c7d7fe;
+    --muted: #162038;
+    --muted-foreground: #9aa3b5;
+    --accent: #1a2547;
     --accent-foreground: #ffffff;
     --destructive: #b91c1c;
     --destructive-foreground: #f87171;
-    --border: #2a2d3e;
-    --input: #343749;
-    --ring: #8b5cf6;
-    --chart-1: #a78bfa;
-    --chart-2: #38bdf8;
-    --chart-3: #facc15;
-    --chart-4: #4ade80;
-    --chart-5: #71717a;
-    --sidebar: #161827;
-    --sidebar-foreground: #c9cbd6;
-    --sidebar-primary: #8b5cf6;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #262938;
+    --border: #1f2a44;
+    --input: #27324f;
+    --ring: #3b82f6;
+    --chart-1: #3b82f6;
+    --chart-2: #fbbf24;
+    --chart-3: #34d399;
+    --chart-4: #f87171;
+    --chart-5: #a78bfa;
+    --sidebar: #080c20;
+    --sidebar-gradient-from: #0e1538;
+    --sidebar-gradient-to: #05070f;
+    --sidebar-foreground: #e6e8f0;
+    --sidebar-primary: #fbbf24;
+    --sidebar-primary-foreground: #0c1230;
+    --sidebar-accent: #172048;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #23263a;
-    --sidebar-ring: #8b5cf6;
+    --sidebar-highlight: #fbbf24;
+    --sidebar-border: #161d42;
+    --sidebar-ring: #fbbf24;
+}
+
+/* Sidebar navy bergradasi; menu aktif berteks emas seperti referensi. */
+[data-sidebar='sidebar'] {
+    background-image: linear-gradient(
+        to bottom,
+        var(--sidebar-gradient-from),
+        var(--sidebar-gradient-to)
+    );
+}
+[data-sidebar='menu-button'][data-active='true'],
+[data-sidebar='menu-sub-button'][data-active='true'] {
+    color: var(--sidebar-highlight);
+}
+[data-sidebar='group-label'] {
+    color: color-mix(in oklab, var(--sidebar-foreground) 55%, transparent);
 }
 
 @layer base {
@@ -145,5 +167,49 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/* Teks soal dari editor biasa (dipakai di editor dan tampilan). */
+@layer components {
+    .rich-content {
+        overflow-wrap: anywhere;
+    }
+    .rich-content > * + * {
+        margin-top: 0.5em;
+    }
+    .rich-content ul {
+        list-style: disc;
+        padding-left: 1.5em;
+    }
+    .rich-content ol {
+        list-style: decimal;
+        padding-left: 1.5em;
+    }
+    .rich-content blockquote {
+        border-left: 3px solid var(--border);
+        padding-left: 0.75em;
+        color: var(--muted-foreground);
+    }
+    .rich-content img {
+        display: block;
+        max-width: 100%;
+        max-height: 24rem;
+        border-radius: 0.375rem;
+        margin: 0.5em 0;
+    }
+    .rich-content img.ProseMirror-selectednode {
+        outline: 3px solid var(--ring);
+    }
+    .rich-content .katex-display {
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+    .rich-content p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
+        pointer-events: none;
+        color: var(--muted-foreground);
     }
 }

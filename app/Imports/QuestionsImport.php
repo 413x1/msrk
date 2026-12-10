@@ -4,11 +4,14 @@ namespace App\Imports;
 
 use App\Enums\ContentStatus;
 use App\Enums\ScoringMode;
+use App\Enums\TextFormat;
 use App\Models\DifficultyLevel;
 use App\Models\ExamCategory;
 use App\Models\Question;
 use App\Models\QuestionGroup;
 use App\Models\User;
+use App\Support\ContentEditing;
+use App\Support\RichText;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -92,10 +95,12 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                     'owner_id' => $this->owner->id,
                     'question_group_id' => $this->groupId($row),
                     'exam_category_id' => $categories->get(mb_strtolower(trim((string) ($row['kategori'] ?? ''))))?->id,
-                    'body' => strip_tags($body),
+                    'body' => ContentEditing::mathText($body),
                     'difficulty_level_id' => $difficulty->id,
                     'scoring_mode' => $mode,
-                    'explanation' => strip_tags((string) ($row['pembahasan'] ?? '')) ?: null,
+                    // Sel Excel berisi teks biasa (+ rumus LaTeX), jadi format LaTeX.
+                    'text_format' => TextFormat::Latex,
+                    'explanation' => ContentEditing::mathText((string) ($row['pembahasan'] ?? '')),
                     'explanation_video_url' => trim((string) ($row['video_pembahasan'] ?? '')) ?: null,
                     'status' => $this->status,
                 ]);
@@ -103,7 +108,7 @@ class QuestionsImport implements ToCollection, WithHeadingRow
                 foreach ($optionTexts as $letter => $text) {
                     $question->options()->create([
                         'label' => mb_chr(65 + $i),
-                        'body' => strip_tags($text),
+                        'body' => ContentEditing::mathText($text),
                         'score' => $scores[$letter] ?? 0.0,
                         'sort_order' => $i++,
                     ]);
@@ -126,7 +131,7 @@ class QuestionsImport implements ToCollection, WithHeadingRow
             $this->groups[$title] = QuestionGroup::create([
                 'owner_id' => $this->owner->id,
                 'title' => $title,
-                'passage' => strip_tags((string) ($row['bacaan'] ?? '')) ?: null,
+                'passage' => RichText::fromPlain((string) ($row['bacaan'] ?? '')),
             ])->id;
         }
 

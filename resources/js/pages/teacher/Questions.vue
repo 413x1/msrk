@@ -8,7 +8,8 @@ import Page from '@/components/msrk/Page.vue';
 import PageHeader from '@/components/msrk/PageHeader.vue';
 import Pagination from '@/components/msrk/Pagination.vue';
 import StatusBadge from '@/components/msrk/StatusBadge.vue';
-import Textarea from '@/components/msrk/Textarea.vue';
+import RichEditor from '@/components/msrk/RichEditor.vue';
+import MathText from '@/components/msrk/MathText.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import {
@@ -132,8 +133,11 @@ const groupForm = useForm({
                     <span class="min-w-0 flex-1">
                         <span class="block text-sm"
                             >#{{ item.id }} ·
-                            {{ item.body || '(soal gambar)' }}</span
-                        >
+                            <MathText
+                                tag="span"
+                                :text="item.body || '(soal gambar)'"
+                                class="line-clamp-2"
+                        /></span>
                         <span class="text-xs text-muted-foreground">
                             {{ item.difficulty }} · {{ item.scoring_mode
                             }}<span v-if="item.group"> · {{ item.group }}</span>
@@ -209,7 +213,10 @@ const groupForm = useForm({
                         ><Input v-model="groupForm.title"
                     /></Field>
                     <Field label="Teks bacaan" :error="groupForm.errors.passage"
-                        ><Textarea v-model="groupForm.passage" class="min-h-40"
+                        ><RichEditor
+                            v-model="groupForm.passage"
+                            compact
+                            placeholder="Teks bacaan. Gambar bisa ditempel (Ctrl+V)."
                     /></Field>
                     <Field
                         label="Gambar (opsional)"

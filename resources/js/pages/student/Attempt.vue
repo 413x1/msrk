@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import QuestionText from '@/components/msrk/QuestionText.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { ChevronLeft, ChevronRight, Grid3x3, TriangleAlert } from '@lucide/vue';
 import {
@@ -44,6 +45,7 @@ type Question = {
     body: string | null;
     image_url: string | null;
     passage: string | null;
+    text_format: string;
     passage_image_url: string | null;
     options: Option[];
     answer: number | null;
@@ -396,7 +398,7 @@ const statusClass = (q: Question, i: number) => [
                     v-if="current.passage || current.passage_image_url"
                     class="mb-4 max-h-72 overflow-y-auto rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed whitespace-pre-line"
                 >
-                    {{ current.passage }}
+                    <QuestionText :text="current.passage" format="rich" />
                     <img
                         v-if="current.passage_image_url"
                         :src="current.passage_image_url"
@@ -405,9 +407,11 @@ const statusClass = (q: Question, i: number) => [
                     />
                 </div>
 
-                <div class="text-base leading-relaxed whitespace-pre-line">
-                    {{ current.body }}
-                </div>
+                <QuestionText
+                    :format="current.text_format"
+                    class="text-base leading-relaxed"
+                    :text="current.body"
+                />
                 <img
                     v-if="current.image_url"
                     :src="current.image_url"
@@ -440,9 +444,10 @@ const statusClass = (q: Question, i: number) => [
                             >{{ o.label }}</span
                         >
                         <span class="pt-1">
-                            <span class="whitespace-pre-line">{{
-                                o.body
-                            }}</span>
+                            <QuestionText
+                                :text="o.body"
+                                :format="current.text_format"
+                            />
                             <img
                                 v-if="o.image_url"
                                 :src="o.image_url"

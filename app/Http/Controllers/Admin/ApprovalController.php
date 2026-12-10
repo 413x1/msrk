@@ -11,6 +11,7 @@ use App\Models\Question;
 use App\Models\TestSet;
 use App\Services\ApprovalService;
 use App\Services\FileService;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,13 +41,14 @@ class ApprovalController extends Controller
                 ->map(fn (Question $q) => [
                     'id' => $q->id,
                     'author' => $q->owner->name,
-                    'body' => $q->body,
+                    'body' => RichText::forQuestion($q->body, $q->text_format, $this->files),
+                    'text_format' => $q->text_format->value,
                     'image_url' => $this->files->url($q->image_path),
-                    'passage' => $q->group?->passage,
+                    'passage' => RichText::forDisplay($q->group?->passage, $this->files),
                     'difficulty' => $q->difficultyLevel->name,
                     'scoring_mode' => $q->scoring_mode->label(),
-                    'explanation' => $q->explanation,
-                    'options' => $q->options->map(fn ($o) => ['label' => $o->label, 'body' => $o->body, 'score' => (float) $o->score, 'image_url' => $this->files->url($o->image_path)]),
+                    'explanation' => RichText::forQuestion($q->explanation, $q->text_format, $this->files),
+                    'options' => $q->options->map(fn ($o) => ['label' => $o->label, 'body' => RichText::forQuestion($o->body, $q->text_format, $this->files), 'score' => (float) $o->score, 'image_url' => $this->files->url($o->image_path)]),
                 ]),
             'testSets' => TestSet::where('status', $pending)->with('owner:id,name', 'subtests', 'examCategory:id,name')->oldest('updated_at')->get()
                 ->map(fn (TestSet $t) => [

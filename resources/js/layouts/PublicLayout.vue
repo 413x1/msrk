@@ -13,9 +13,7 @@ const user = computed(() => page.props.auth?.user);
 
 <template>
     <div class="flex min-h-svh flex-col bg-background">
-        <header
-            class="sticky top-0 z-30 border-b bg-background/95 backdrop-blur"
-        >
+        <header class="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
             <div
                 class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4"
             >

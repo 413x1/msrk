@@ -7,10 +7,12 @@ import NativeSelect from '@/components/msrk/NativeSelect.vue';
 import Page from '@/components/msrk/Page.vue';
 import PageHeader from '@/components/msrk/PageHeader.vue';
 import StatusBadge from '@/components/msrk/StatusBadge.vue';
-import Textarea from '@/components/msrk/Textarea.vue';
+import MathEditor from '@/components/msrk/MathEditor.vue';
+import RichEditor from '@/components/msrk/RichEditor.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { plainToRich, richHasImage, richToPlain } from '@/lib/math';
 
 type Opt = {
     id: number | null;
@@ -28,6 +30,7 @@ const props = defineProps<{
     question: {
         id: number;
         body: string | null;
+        text_format: 'rich' | 'latex';
         image_url: string | null;
         question_group_id: number | null;
         exam_category_id: number | null;
@@ -61,6 +64,8 @@ const defaultOptions = (): Opt[] =>
         image: null,
     }));
 const form = useForm({
+    // Soal baru memakai editor biasa; LaTeX dipilih untuk soal yang banyak rumus.
+    text_format: (props.question?.text_format ?? 'rich') as 'rich' | 'latex',
     body: props.question?.body ?? '',
     image: null as File | null,
     question_group_id:
@@ -105,6 +110,43 @@ const save = (again = false) => {
     form.post(url, { forceFormData: true, preserveScroll: true });
 };
 const letter = (i: number) => String.fromCharCode(65 + i);
+
+const formats = [
+    {
+        value: 'rich',
+        label: 'Editor biasa',
+        hint: 'Format teks seperti Word, gambar bisa ditempel.',
+    },
+    {
+        value: 'latex',
+        label: 'LaTeX (gaya Overleaf)',
+        hint: 'Kode LaTeX + pratinjau langsung, untuk soal banyak rumus.',
+    },
+] as const;
+
+/** Ganti mode editor dan konversi isi teks yang sudah ditulis. */
+function switchFormat(to: 'rich' | 'latex') {
+    if (to === form.text_format) return;
+    const texts = [
+        form.body,
+        form.explanation,
+        ...form.options.map((o) => o.body),
+    ];
+    if (
+        to === 'latex' &&
+        texts.some((t) => richHasImage(t)) &&
+        !window.confirm(
+            'Gambar yang ditempel di dalam teks akan dihapus karena mode LaTeX hanya berisi teks. Lanjutkan?',
+        )
+    ) {
+        return;
+    }
+    const convert = to === 'rich' ? plainToRich : richToPlain;
+    form.body = convert(form.body);
+    form.explanation = convert(form.explanation);
+    form.options.forEach((o) => (o.body = convert(o.body)));
+    form.text_format = to;
+}
 </script>
 
 <template>
@@ -193,8 +235,40 @@ const letter = (i: number) => String.fromCharCode(65 + i);
                 </Field>
             </div>
 
+            <fieldset class="grid gap-2">
+                <legend class="mb-2 text-sm font-medium">Mode penulisan</legend>
+                <div class="grid gap-2 sm:grid-cols-2" role="radiogroup">
+                    <button
+                        v-for="f in formats"
+                        :key="f.value"
+                        type="button"
+                        role="radio"
+                        :aria-checked="form.text_format === f.value"
+                        class="rounded-lg border p-3 text-left transition-colors"
+                        :class="
+                            form.text_format === f.value
+                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                : 'bg-card hover:bg-accent'
+                        "
+                        @click="switchFormat(f.value)"
+                    >
+                        <span class="block text-sm font-medium">{{
+                            f.label
+                        }}</span>
+                        <span class="block text-xs text-muted-foreground">{{
+                            f.hint
+                        }}</span>
+                    </button>
+                </div>
+                <InputError :message="form.errors.text_format" />
+            </fieldset>
+
             <Field label="Teks soal" :error="form.errors.body"
-                ><Textarea v-model="form.body" class="min-h-32"
+                ><RichEditor
+                    v-if="form.text_format === 'rich'"
+                    v-model="form.body"
+                    placeholder="Tulis soal di sini. Gambar bisa ditempel (Ctrl+V)." />
+                <MathEditor v-else v-model="form.body" :rows="8"
             /></Field>
             <Field label="Gambar soal (opsional)" :error="form.errors.image">
                 <img
@@ -262,7 +336,13 @@ const letter = (i: number) => String.fromCharCode(65 + i);
                         {{ letter(i) }}
                     </div>
                     <div class="grid gap-2">
-                        <Textarea v-model="o.body" class="min-h-12" />
+                        <RichEditor
+                            v-if="form.text_format === 'rich'"
+                            v-model="o.body"
+                            compact
+                            :placeholder="`Pilihan ${letter(i)}`"
+                        />
+                        <MathEditor v-else v-model="o.body" compact />
                         <img
                             v-if="o.image_url"
                             :src="o.image_url"
@@ -312,7 +392,11 @@ const letter = (i: number) => String.fromCharCode(65 + i);
             </fieldset>
 
             <Field label="Pembahasan" :error="form.errors.explanation"
-                ><Textarea v-model="form.explanation" class="min-h-28"
+                ><RichEditor
+                    v-if="form.text_format === 'rich'"
+                    v-model="form.explanation"
+                    placeholder="Tulis pembahasan…" />
+                <MathEditor v-else v-model="form.explanation" :rows="6"
             /></Field>
             <div class="grid gap-4 sm:grid-cols-2">
                 <Field

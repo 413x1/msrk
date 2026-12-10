@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import QuestionText from '@/components/msrk/QuestionText.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Page from '@/components/msrk/Page.vue';
@@ -13,6 +14,7 @@ type Q = {
     body: string | null;
     image_url: string | null;
     passage: string | null;
+    text_format: string;
     scoring_mode: string;
     options: {
         id: number;
@@ -185,9 +187,9 @@ const optionClass = (q: Q, oid: number) => {
                     v-if="q.passage"
                     class="mb-3 rounded-md bg-muted/40 p-3 text-sm whitespace-pre-line"
                 >
-                    {{ q.passage }}
+                    <QuestionText :text="q.passage" format="rich" />
                 </div>
-                <div class="whitespace-pre-line">{{ q.body }}</div>
+                <QuestionText :text="q.body" :format="q.text_format" />
                 <img
                     v-if="q.image_url"
                     :src="q.image_url"
@@ -203,8 +205,9 @@ const optionClass = (q: Q, oid: number) => {
                     >
                         <b>{{ o.label }}.</b>
                         <span class="flex-1 whitespace-pre-line"
-                            >{{ o.body
-                            }}<img
+                            ><QuestionText
+                                :text="o.body"
+                                :format="q.text_format" /><img
                                 v-if="o.image_url"
                                 :src="o.image_url"
                                 :alt="`Pilihan ${o.label}`"
@@ -232,7 +235,10 @@ const optionClass = (q: Q, oid: number) => {
                     class="mt-4 rounded-md border-l-4 border-primary bg-muted/30 p-3 text-sm"
                 >
                     <div class="mb-1 font-semibold">Pembahasan</div>
-                    <div class="whitespace-pre-line">{{ q.explanation }}</div>
+                    <QuestionText
+                        :text="q.explanation"
+                        :format="q.text_format"
+                    />
                     <img
                         v-if="q.explanation_image_url"
                         :src="q.explanation_image_url"

@@ -10,6 +10,7 @@ use App\Models\TestAttempt;
 use App\Services\AttemptService;
 use App\Services\FileService;
 use App\Services\ScoringService;
+use App\Support\RichText;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,9 +64,10 @@ class AttemptController extends Controller
                 'id' => $aq->question_id,
                 'number' => $aq->sort_order,
                 'subtest_id' => $aq->test_subtest_id,
-                'body' => $aq->question->body,
+                'body' => RichText::forQuestion($aq->question->body, $aq->question->text_format, $this->files, 180),
+                'text_format' => $aq->question->text_format->value,
                 'image_url' => $this->files->url($aq->question->image_path, 180),
-                'passage' => $aq->question->group?->passage,
+                'passage' => RichText::forDisplay($aq->question->group?->passage, $this->files, 180),
                 'passage_image_url' => $this->files->url($aq->question->group?->image_path, 180),
                 'options' => collect($aq->option_order)->values()->map(function ($optionId, $i) use ($aq) {
                     $o = $aq->question->options->firstWhere('id', $optionId);
@@ -73,7 +75,7 @@ class AttemptController extends Controller
                     return $o ? [
                         'id' => $o->id,
                         'label' => mb_chr(65 + $i),
-                        'body' => $o->body,
+                        'body' => RichText::forQuestion($o->body, $aq->question->text_format, $this->files, 180),
                         'image_url' => $this->files->url($o->image_path, 180),
                     ] : null;
                 })->filter()->values(),
@@ -162,19 +164,20 @@ class AttemptController extends Controller
                     'id' => $q->id,
                     'number' => $aq->sort_order,
                     'subtest_id' => $aq->test_subtest_id,
-                    'body' => $q->body,
+                    'body' => RichText::forQuestion($q->body, $q->text_format, $this->files),
+                    'text_format' => $q->text_format->value,
                     'image_url' => $this->files->url($q->image_path, 60),
-                    'passage' => $q->group?->passage,
+                    'passage' => RichText::forDisplay($q->group?->passage, $this->files),
                     'scoring_mode' => $q->scoring_mode->value,
                     'options' => collect($aq->option_order)->values()->map(function ($id, $i) use ($q) {
                         $o = $q->options->firstWhere('id', $id);
 
-                        return $o ? ['id' => $o->id, 'label' => mb_chr(65 + $i), 'body' => $o->body, 'image_url' => $this->files->url($o->image_path, 60), 'score' => (float) $o->score] : null;
+                        return $o ? ['id' => $o->id, 'label' => mb_chr(65 + $i), 'body' => RichText::forQuestion($o->body, $q->text_format, $this->files), 'image_url' => $this->files->url($o->image_path, 60), 'score' => (float) $o->score] : null;
                     })->filter()->values(),
                     'answer' => $answer?->question_option_id,
                     'key' => $key?->id,
                     'score' => (float) ($answer->score ?? 0),
-                    'explanation' => $q->explanation,
+                    'explanation' => RichText::forQuestion($q->explanation, $q->text_format, $this->files),
                     'explanation_image_url' => $this->files->url($q->explanation_image, 60),
                     'explanation_video_url' => $q->explanation_video_url,
                 ];

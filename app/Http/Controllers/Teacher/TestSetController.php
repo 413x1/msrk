@@ -17,6 +17,7 @@ use App\Models\Subject;
 use App\Models\TestSet;
 use App\Services\ApprovalService;
 use App\Support\ContentEditing;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -189,7 +190,8 @@ class TestSetController extends Controller
                 ->latest()->limit(1000)->get()
                 ->map(fn ($q) => [
                     'id' => $q->id,
-                    'body' => mb_strimwidth((string) $q->body, 0, 120, '…'),
+                    'body' => RichText::excerpt($q->body, $q->text_format, 140),
+                    'text_format' => $q->text_format->value,
                     'difficulty' => $q->difficultyLevel->name,
                     'group' => $q->group?->title,
                 ]),

@@ -93,6 +93,7 @@ Route::middleware(['auth', 'profile.complete', 'guru'])->prefix('guru')->name('t
     Route::post('soal', [Teacher\QuestionController::class, 'store'])->name('questions.store');
     Route::get('soal/template', [Teacher\QuestionController::class, 'template'])->name('questions.template');
     Route::post('soal/import', [Teacher\QuestionController::class, 'import'])->middleware('throttle:uploads')->name('questions.import');
+    Route::post('soal/gambar', [Teacher\QuestionController::class, 'uploadImage'])->middleware('throttle:uploads')->name('questions.image');
     Route::post('soal/ajukan-semua', [Teacher\QuestionController::class, 'submitAll'])->name('questions.submit-all');
     Route::post('soal/kelompok', [Teacher\QuestionController::class, 'storeGroup'])->name('questions.groups.store');
     Route::get('soal/{question}/edit', [Teacher\QuestionController::class, 'edit'])->name('questions.edit');

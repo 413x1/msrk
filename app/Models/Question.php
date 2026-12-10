@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ContentStatus;
 use App\Enums\ScoringMode;
+use App\Enums\TextFormat;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,13 +13,17 @@ class Question extends Model
 {
     protected $fillable = [
         'owner_id', 'question_group_id', 'exam_category_id', 'body', 'image_path', 'difficulty_level_id',
-        'scoring_mode', 'explanation', 'explanation_image', 'explanation_video_url', 'status', 'review_note',
+        'scoring_mode', 'text_format', 'explanation', 'explanation_image', 'explanation_video_url', 'status', 'review_note',
     ];
+
+    /** Same default as the column: plain text + LaTeX. */
+    protected $attributes = ['text_format' => 'latex'];
 
     protected function casts(): array
     {
         return [
             'scoring_mode' => ScoringMode::class,
+            'text_format' => TextFormat::class,
             'status' => ContentStatus::class,
         ];
     }

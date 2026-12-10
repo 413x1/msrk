@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Enums\ContentStatus;
 use App\Enums\ScoringMode;
+use App\Enums\TextFormat;
 use App\Http\Controllers\Controller;
 use App\Imports\QuestionsImport;
 use App\Models\AttemptQuestion;
@@ -15,6 +16,8 @@ use App\Services\ApprovalService;
 use App\Services\FileService;
 use App\Support\ContentEditing;
 use App\Support\QuestionTemplate;
+use App\Support\RichText;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,12 +40,13 @@ class QuestionController extends Controller
             ->when(! $user->isAdmin(), fn ($q) => $q->where('owner_id', $user->id))
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')))
             ->when($request->filled('kesulitan'), fn ($q) => $q->where('difficulty_level_id', $request->integer('kesulitan')))
-            ->when($request->filled('q'), fn ($q) => $q->where('body', 'like', '%'.$request->string('q').'%'))
+            ->when($request->filled('q'), fn ($q) => $q->where('body', 'like', '%'.str_replace(['%', '_'], ['%', '_'], (string) $request->string('q')).'%'))
             ->latest()
             ->paginate(25)->withQueryString()
             ->through(fn (Question $q) => [
                 'id' => $q->id,
-                'body' => mb_strimwidth((string) $q->body, 0, 140, '…'),
+                'body' => RichText::excerpt($q->body, $q->text_format, 160),
+                'text_format' => $q->text_format->value,
                 'difficulty' => $q->difficultyLevel->name,
                 'scoring_mode' => $q->scoring_mode->label(),
                 'status' => $q->status->value,
@@ -69,7 +73,7 @@ class QuestionController extends Controller
     {
         $user = $request->user();
         $question = DB::transaction(function () use ($request, $user) {
-            $data = $this->validated($request);
+            $data = $this->validated($request, null);
             $question = Question::create([
                 ...$data['question'],
                 'owner_id' => $user->id,
@@ -96,13 +100,14 @@ class QuestionController extends Controller
             ...$this->formOptions($request),
             'question' => [
                 'id' => $question->id,
-                'body' => $question->body,
+                'body' => RichText::forQuestion($question->body, $question->text_format, $this->files),
+                'text_format' => $question->text_format->value,
                 'image_url' => $this->files->url($question->image_path),
                 'question_group_id' => $question->question_group_id,
                 'exam_category_id' => $question->exam_category_id,
                 'difficulty_level_id' => $question->difficulty_level_id,
                 'scoring_mode' => $question->scoring_mode->value,
-                'explanation' => $question->explanation,
+                'explanation' => RichText::forQuestion($question->explanation, $question->text_format, $this->files),
                 'explanation_image_url' => $this->files->url($question->explanation_image),
                 'explanation_video_url' => $question->explanation_video_url,
                 'status' => $question->status->value,
@@ -110,7 +115,7 @@ class QuestionController extends Controller
                 'review_note' => $question->review_note,
                 'options' => $question->options->map(fn ($o) => [
                     'id' => $o->id,
-                    'body' => $o->body,
+                    'body' => RichText::forQuestion($o->body, $question->text_format, $this->files),
                     'score' => (float) $o->score,
                     'image_url' => $this->files->url($o->image_path),
                 ]),
@@ -122,7 +127,7 @@ class QuestionController extends Controller
     {
         $this->authorize('update', $question);
         DB::transaction(function () use ($request, $question) {
-            $data = $this->validated($request);
+            $data = $this->validated($request, $question);
             $question->update([
                 ...$data['question'],
                 'status' => ContentEditing::statusAfterEdit($request->user(), $question->status),
@@ -179,12 +184,24 @@ class QuestionController extends Controller
         $group = QuestionGroup::create([
             'owner_id' => $request->user()->id,
             'title' => $data['title'],
-            'passage' => ContentEditing::clean($data['passage'] ?? null),
+            'passage' => RichText::sanitize($data['passage'] ?? null),
             'image_path' => $request->hasFile('image') ? $this->files->store($request->file('image'), 'questions') : null,
         ]);
         $this->toast('Bacaan dibuat. Sekarang tambahkan soal di dalamnya.');
 
         return redirect()->route('teacher.questions.create', ['group' => $group->id]);
+    }
+
+    /** Image pasted or dropped into the rich text editor. */
+    public function uploadImage(Request $request): JsonResponse
+    {
+        $request->validate(
+            ['image' => ['required', 'image', 'mimes:'.FileService::IMAGE_MIMES, 'max:'.FileService::MAX_KB]],
+            ['image.max' => 'Ukuran gambar maksimal 2 MB.', 'image.mimes' => 'Gambar harus JPG, PNG, atau WebP.'],
+        );
+        $path = $this->files->store($request->file('image'), RichText::IMAGE_DIRECTORY);
+
+        return response()->json(['file' => $path, 'url' => $this->files->url($path, 60)]);
     }
 
     public function template(): BinaryFileResponse
@@ -226,29 +243,35 @@ class QuestionController extends Controller
     /**
      * @return array{question: array<string, mixed>, options: array<int, array<string, mixed>>}
      */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Question $question): array
     {
         $user = $request->user();
         $data = $request->validate([
-            'body' => ['nullable', 'string', 'max:20000', 'required_without:image'],
+            'text_format' => ['required', Rule::enum(TextFormat::class)],
+            'body' => ['nullable', 'string', 'max:100000'],
             'image' => ['nullable', 'image', 'mimes:'.FileService::IMAGE_MIMES, 'max:'.FileService::MAX_KB],
             'question_group_id' => ['nullable', Rule::exists('question_groups', 'id')->where(fn ($q) => $user->isAdmin() ? $q : $q->where('owner_id', $user->id))],
             'exam_category_id' => ['nullable', 'exists:exam_categories,id'],
             'difficulty_level_id' => ['required', 'exists:difficulty_levels,id'],
             'scoring_mode' => ['required', Rule::enum(ScoringMode::class)],
-            'explanation' => ['nullable', 'string', 'max:20000'],
+            'explanation' => ['nullable', 'string', 'max:100000'],
             'explanation_image' => ['nullable', 'image', 'mimes:'.FileService::IMAGE_MIMES, 'max:'.FileService::MAX_KB],
             'explanation_video_url' => ['nullable', 'url', 'regex:~(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch)~i'],
             'options' => ['required', 'array', 'min:2', 'max:10'], // BR-25: default 5, can change per question
             'options.*.id' => ['nullable', 'integer'],
-            'options.*.body' => ['nullable', 'string', 'max:5000'],
+            'options.*.body' => ['nullable', 'string', 'max:20000'],
             'options.*.score' => ['required', 'numeric', 'min:0', 'max:1000'],
             'options.*.image' => ['nullable', 'image', 'mimes:'.FileService::IMAGE_MIMES, 'max:'.FileService::MAX_KB],
         ], [
-            'body.required_without' => 'Isi teks soal atau unggah gambar soal.',
             'explanation_video_url.regex' => 'Link video harus dari YouTube, TikTok, Instagram, atau Facebook.',
             'options.min' => 'Minimal 2 pilihan jawaban.',
         ]);
+
+        $format = TextFormat::from($data['text_format']);
+        $body = RichText::clean($data['body'] ?? null, $format);
+        if ($body === null && ! $request->hasFile('image') && ! $question?->image_path) {
+            throw ValidationException::withMessages(['body' => 'Isi teks soal atau unggah gambar soal.']);
+        }
 
         $scores = array_map(fn ($o) => (float) $o['score'], $data['options']);
         if ($data['scoring_mode'] === ScoringMode::SingleKey->value
@@ -261,15 +284,16 @@ class QuestionController extends Controller
 
         return [
             'question' => [
-                'body' => ContentEditing::clean($data['body'] ?? null),
+                'body' => $body,
+                'text_format' => $format,
                 'question_group_id' => $data['question_group_id'] ?? null,
                 'exam_category_id' => $data['exam_category_id'] ?? null,
                 'difficulty_level_id' => $data['difficulty_level_id'],
                 'scoring_mode' => $data['scoring_mode'],
-                'explanation' => ContentEditing::clean($data['explanation'] ?? null),
+                'explanation' => RichText::clean($data['explanation'] ?? null, $format),
                 'explanation_video_url' => $data['explanation_video_url'] ?? null,
             ],
-            'options' => $data['options'],
+            'options' => array_map(fn (array $o) => [...$o, 'body' => RichText::clean($o['body'] ?? null, $format)], $data['options']),
         ];
     }
 
@@ -283,7 +307,7 @@ class QuestionController extends Controller
         foreach ($options as $key => $o) {
             $attrs = [
                 'label' => mb_chr(65 + $i),
-                'body' => ContentEditing::clean($o['body'] ?? null),
+                'body' => $o['body'],
                 'score' => $o['score'],
                 'sort_order' => $i,
             ];

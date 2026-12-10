@@ -11,7 +11,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 16px; }
     th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
     .right { text-align: right; }
-    .status { display: inline-block; padding: 2px 8px; border: 1px solid #7C3AED; color: #7C3AED; }
+    .status { display: inline-block; padding: 2px 8px; border: 1px solid #1D4ED8; color: #1D4ED8; }
 </style>
 </head>
 <body>

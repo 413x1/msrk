@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import QuestionText from '@/components/msrk/QuestionText.vue';
 import { Head } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import ConfirmButton from '@/components/msrk/ConfirmButton.vue';
@@ -23,6 +24,7 @@ const props = defineProps<{
         body: string | null;
         image_url: string | null;
         passage: string | null;
+        text_format: string;
         difficulty: string;
         scoring_mode: string;
         explanation: string | null;
@@ -164,9 +166,13 @@ const count = (k: (typeof tabs)[number][0]) => props[k].length;
                     v-if="q.passage"
                     class="mt-2 line-clamp-4 rounded bg-muted/40 p-2 text-sm"
                 >
-                    {{ q.passage }}
+                    <QuestionText :text="q.passage" format="rich" />
                 </div>
-                <p class="mt-2 text-sm whitespace-pre-line">{{ q.body }}</p>
+                <QuestionText
+                    class="mt-2 text-sm"
+                    :text="q.body"
+                    :format="q.text_format"
+                />
                 <img
                     v-if="q.image_url"
                     :src="q.image_url"
@@ -183,7 +189,12 @@ const count = (k: (typeof tabs)[number][0]) => props[k].length;
                                 : ''
                         "
                     >
-                        {{ o.label }}. {{ o.body }}
+                        <span class="flex gap-1"
+                            ><span>{{ o.label }}.</span
+                            ><QuestionText
+                                :text="o.body"
+                                :format="q.text_format"
+                        /></span>
                         <span class="text-xs text-muted-foreground"
                             >({{ formatScore(o.score) }})</span
                         >
@@ -193,7 +204,11 @@ const count = (k: (typeof tabs)[number][0]) => props[k].length;
                     v-if="q.explanation"
                     class="mt-2 text-xs text-muted-foreground"
                 >
-                    Pembahasan: {{ q.explanation }}
+                    Pembahasan:
+                    <QuestionText
+                        :text="q.explanation"
+                        :format="q.text_format"
+                    />
                 </p>
                 <div class="mt-3 flex gap-2">
                     <ConfirmButton
